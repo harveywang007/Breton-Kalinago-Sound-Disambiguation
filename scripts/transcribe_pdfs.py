@@ -7,7 +7,7 @@ from src.transcription import *
 def main():
     native_pdf = {
         "A Carib Dictionary - Dict",
-        "Wayuu Dictionary - Dict"
+        "Wayuu Dictionary - Wayuu"
     }
 
     two_columned = {
@@ -24,14 +24,20 @@ def main():
     gcs_creds = service_account.Credentials.from_service_account_file(GCS)
     storage_client = storage.Client(credentials=gcs_creds)
 
-    upload_to_gcs(storage_client, BUCKET, BUCKET_FOLDER, DICT_FOLDER)
+    uploaded = upload_to_gcs(
+        storage_client, BUCKET, BUCKET_FOLDER, DICT_FOLDER
+    )
 
     process(
-        PROJ_ID,
-        OCR_PROC_VERS_ID,  OCR_PROC_ID,
-        LAYOUT_PROC_VERS_ID, LAYOUT_PROC_ID,
-        INPUT_BUCKET, OUTPUT_BUCKET,
-        native_pdf, two_columned
+        project_id=PROJ_ID,
+        ocr_processor_id=OCR_PROC_ID,
+        ocr_processor_version_id=OCR_PROC_VERS_ID,
+        layout_processor_id=LAYOUT_PROC_ID,
+        layout_processor_version_id=LAYOUT_PROC_VERS_ID,
+        uploaded=uploaded,
+        output_bucket=OUTPUT_BUCKET,
+        native_pdf=native_pdf,
+        two_columned=two_columned,
     )
 
 

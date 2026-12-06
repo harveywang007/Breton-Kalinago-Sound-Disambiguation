@@ -2,6 +2,9 @@
 PDF_SUFFIX = ".pdf"
 JSON_SUFFIX = ".json"
 
+# MIME types
+PDF_MIME = "application/pdf"
+
 # Folders
 DATA_PREFIX = "Data/"
 
