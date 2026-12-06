@@ -1,27 +1,15 @@
 import os
 
 from google.api_core.client_options import ClientOptions
-from google.cloud import documentai, storage
+from google.cloud import documentai
 from google.cloud.storage import transfer_manager
 from google.oauth2 import service_account
 
 from src.constants import *
 
 
-def transcribe_files(
-        project_id, processor_id, processor_version_id,
-        storage_client,
-        bucket_prefix, input_bucket, output_bucket,
-        input_dir, output_dir,
-        **kwargs):
-
-    upload_to_gcs(storage_client, input_dir, bucket_prefix, output_dir)
-
-    process(project_id, processor_id, processor_version_id, input_bucket, output_bucket)
-
-
-def upload_to_gcs(storage_client, input_dir, bucket_name, output_dir, location):
-    bucket = get_bucket(storage_client, bucket_name, location)
+def upload_to_gcs(storage_client, bucket_name, bucket_folder, input_dir):
+    bucket = get_bucket(storage_client, bucket_name)
 
     filenames = get_filenames(input_dir)
 
@@ -31,7 +19,7 @@ def upload_to_gcs(storage_client, input_dir, bucket_name, output_dir, location):
         bucket,
         filenames,
         source_directory=input_dir,
-        blob_name_prefix=output_dir,
+        blob_name_prefix=bucket_folder,
         max_workers=8
     )
 
@@ -60,8 +48,11 @@ def get_filenames(input_dir):
 
 
 def process(
-        project_id, processor_id, processor_version_id,
-        input_bucket, output_bucket
+        project_id,
+        ocr_processor_id, ocr_processor_version_id,
+        layout_processor_id, layout_processor_version_id,
+        input_bucket, output_bucket,
+        native_pdf, two_columned
     ):
     prefix = documentai.GcsPrefix(gcs_uri_prefix=input_bucket)
     input_config = documentai.BatchDocumentsInputConfig(gcs_prefix=prefix)
@@ -69,7 +60,6 @@ def process(
     sharding_config = documentai.DocumentOutputConfig.GcsOutputConfig.ShardingConfig(pages_per_shard=10)
     gcs_output_config = documentai.DocumentOutputConfig.GcsOutputConfig(
         gcs_uri=output_bucket,
-        field_mask=FIELD_MASK,
         sharding_config=sharding_config
         )
     output_config = documentai.DocumentOutputConfig(gcs_output_config=gcs_output_config)

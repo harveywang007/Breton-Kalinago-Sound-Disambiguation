@@ -1,3 +1,5 @@
+from google.cloud import storage
+
 from src.constants import *
 from src.transcription import *
 
@@ -22,7 +24,15 @@ def main():
     gcs_creds = service_account.Credentials.from_service_account_file(GCS)
     storage_client = storage.Client(credentials=gcs_creds)
 
-    transcribe_files()
+    upload_to_gcs(storage_client, BUCKET, BUCKET_FOLDER, DICT_FOLDER)
+
+    process(
+        PROJ_ID,
+        OCR_PROC_VERS_ID,  OCR_PROC_ID,
+        LAYOUT_PROC_VERS_ID, LAYOUT_PROC_ID,
+        INPUT_BUCKET, OUTPUT_BUCKET,
+        native_pdf, two_columned
+    )
 
 
 if __name__ == "__main__":
