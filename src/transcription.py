@@ -8,41 +8,30 @@ from google.oauth2 import service_account
 from src.constants import *
 
 
-native_pdf = [
-    "A Carib Dictionary - Dict",
-    "Wayuu Dictionary - Dict"
-]
-non_native_pdf = [
+def transcribe_files(
+        project_id, processor_id, processor_version_id,
+        storage_client,
+        bucket_prefix, input_bucket, output_bucket,
+        input_dir, output_dir,
+        **kwargs):
 
-]
+    upload_to_gcs(storage_client, input_dir, bucket_prefix, output_dir)
 
-
-def transcribe_files(processor_version_id, project_id, processor_id,
-                     prefix_name, directory, bucket_name):
-    gcs_creds = service_account.Credentials.from_service_account_file(GCS)
-    storage_client = storage.Client(credentials=gcs_creds)
-
-    upload_to_gcs(storage_client, directory, bucket_name, prefix_name)
-
-    _ = process(GCS_INPUT, GCS_OUTPUT,
-                processor_version_id, project_id,
-                LOCATION, processor_id)
-
-    return storage_client
+    process(project_id, processor_id, processor_version_id, input_bucket, output_bucket)
 
 
-def upload_to_gcs(storage_client, directory, bucket_name, prefix):
-    bucket = get_bucket(storage_client, bucket_name)
+def upload_to_gcs(storage_client, input_dir, bucket_name, output_dir, location):
+    bucket = get_bucket(storage_client, bucket_name, location)
 
-    filenames = get_filenames(SPLITTED_FOLDER)
+    filenames = get_filenames(input_dir)
 
-    print(f"Uploading file in {directory} to Cloud Storage...")
+    print(f"Uploading file in {input_dir} to Cloud Storage...")
 
     results = transfer_manager.upload_many_from_filenames(
         bucket,
         filenames,
-        source_directory=SPLITTED_FOLDER,
-        blob_name_prefix=prefix,
+        source_directory=input_dir,
+        blob_name_prefix=output_dir,
         max_workers=8
     )
 
@@ -53,45 +42,48 @@ def upload_to_gcs(storage_client, directory, bucket_name, prefix):
             print(f"Uploaded {name} to {bucket.name}.")
 
 
-def get_bucket(storage_client, bucket_name, location=LOCATION):
-    bucket = storage_client.lookup_bucket(bucket_name)
+def get_bucket(storage_client, bucket_prefix):
+    bucket = storage_client.lookup_bucket(bucket_prefix)
 
     if bucket:
-        print(f"{bucket_name.capitalize()} already exists.")
+        print(f"{bucket_prefix.capitalize()} already exists.")
 
-        return storage_client.bucket(bucket_name)
+        return storage_client.bucket(bucket_prefix)
     else:
-        print(f"{bucket_name.capitalize()} does not exist. Creating...")
+        print(f"{bucket_prefix.capitalize()} does not exist. Creating...")
 
-        return storage_client.create_bucket(bucket_name, location=location)
-
-
-def get_filenames(directory):
-    return os.listdir(directory)
+        return storage_client.create_bucket(bucket_prefix, location=LOCATION)
 
 
-def process(prefix_name, output_path, processor_version_id, project_id, location, processor_id):
-    prefix = documentai.GcsPrefix(gcs_uri_prefix=prefix_name)
+def get_filenames(input_dir):
+    return os.listdir(input_dir)
+
+
+def process(
+        project_id, processor_id, processor_version_id,
+        input_bucket, output_bucket
+    ):
+    prefix = documentai.GcsPrefix(gcs_uri_prefix=input_bucket)
     input_config = documentai.BatchDocumentsInputConfig(gcs_prefix=prefix)
 
     sharding_config = documentai.DocumentOutputConfig.GcsOutputConfig.ShardingConfig(pages_per_shard=10)
     gcs_output_config = documentai.DocumentOutputConfig.GcsOutputConfig(
-        gcs_uri=output_path,
+        gcs_uri=output_bucket,
         field_mask=FIELD_MASK,
         sharding_config=sharding_config
         )
     output_config = documentai.DocumentOutputConfig(gcs_output_config=gcs_output_config)
 
     doc_creds = service_account.Credentials.from_service_account_file(DOC_AI)
-    opts = ClientOptions(api_endpoint=f"{location}-documentai.googleapis.com")
+    opts = ClientOptions(api_endpoint=f"{LOCATION}-documentai.googleapis.com")
     process_client = documentai.DocumentProcessorServiceClient(credentials=doc_creds, client_options=opts)
 
     if processor_version_id:
         name = process_client.processor_version_path(
-            project_id, location, processor_id, processor_version_id
+            project_id, LOCATION, processor_id, processor_version_id
         )
     else:
-        name = process_client.processor_path(project_id, location, processor_id)
+        name = process_client.processor_path(project_id, LOCATION, processor_id)
 
     request = documentai.BatchProcessRequest(
         name=name,

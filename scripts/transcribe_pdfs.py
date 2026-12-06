@@ -2,29 +2,27 @@ from src.constants import *
 from src.transcription import *
 
 
-
-
-
 def main():
-    native_pdf = [
+    native_pdf = {
         "A Carib Dictionary - Dict",
         "Wayuu Dictionary - Dict"
-    ]
+    }
 
-    two_columned = [
-
-    ]
-
+    two_columned = {
+        "Dictionaire caraibe-francois - Dict",
+        "Dictionaire francois-caraibe - Dict",
+        "Grammaire caraibe - Grammaire",
+        "Grammaire caraibe - Introduction",
+        "Grammaire caraibe - Catéchisme",
+        "Grammaire caraibe - Chanson",
+        "Grammaire caraibe - Lettre",
+        "La langue arawak de Guyane - Lokono"
+    }
 
     gcs_creds = service_account.Credentials.from_service_account_file(GCS)
     storage_client = storage.Client(credentials=gcs_creds)
 
-    storage_client = transcribe_files(PROC_VERS_ID, PROJ_ID, PROC_ID,
-                                      GCS_TRANSCRIBING, SPLITTED_FOLDER, BUCKET)
-
-    documents = get_documents(BUCKET, GCS_TRANSCRIBED, storage_client)
-
-    build_documents(documents, download=True)
+    transcribe_files()
 
 
 if __name__ == "__main__":
