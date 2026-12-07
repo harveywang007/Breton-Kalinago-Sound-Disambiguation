@@ -25,7 +25,7 @@ def main():
     storage_client = storage.Client(credentials=gcs_creds)
 
     uploaded = upload_to_gcs(
-        storage_client, BUCKET, BUCKET_FOLDER, DICT_FOLDER
+        storage_client, BUCKET, BUCKET_INPUT_FOLDER, DICT_FOLDER
     )
 
     process(
