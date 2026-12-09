@@ -11,7 +11,7 @@ def main():
         storage_client, BUCKET, BUCKET_INPUT_FOLDER, DICT_FOLDER
     )
 
-    save_to_pickle(uploaded, DATA_PREFIX + "uploaded_files.pkl")
+    save_to_pickle(uploaded, PICKLED)
 
 
 if __name__ == "__main__":
