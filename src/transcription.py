@@ -72,10 +72,8 @@ def process(
         uploaded, native_pdf, two_columned
     )
 
-    doc_creds = service_account.Credentials.from_service_account_file(DOC_AI)
     opts = ClientOptions(api_endpoint=f"{LOCATION}-documentai.googleapis.com")
     process_client = documentai.DocumentProcessorServiceClient(
-        credentials=doc_creds,
         client_options=opts,
     )
 
