@@ -1,5 +1,3 @@
-from google.cloud import storage
-
 from src.constants import *
 from src.transcription import *
 
@@ -21,11 +19,7 @@ def main():
         "La langue arawak de Guyane - Lokono"
     }
 
-    storage_client = storage.Client(project=PROJ_ID)
-
-    uploaded = upload_to_gcs(
-        storage_client, BUCKET, BUCKET_INPUT_FOLDER, DICT_FOLDER
-    )
+    pickled = get_from_pickle(PICKLED)
 
     process(
         project_id=PROJ_ID,
@@ -33,7 +27,7 @@ def main():
         ocr_processor_version_id=OCR_PROC_VERS_ID,
         layout_processor_id=LAYOUT_PROC_ID,
         layout_processor_version_id=LAYOUT_PROC_VERS_ID,
-        uploaded=uploaded,
+        uploaded=pickled,
         output_bucket=OUTPUT_BUCKET,
         native_pdf=native_pdf,
         two_columned=two_columned,
