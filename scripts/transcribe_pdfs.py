@@ -22,8 +22,7 @@ def main():
         "La langue arawak de Guyane - Lokono"
     }
 
-    gcs_creds = service_account.Credentials.from_service_account_file(GCS)
-    storage_client = storage.Client(credentials=gcs_creds)
+    storage_client = storage.Client(project=PROJ_ID)
 
     uploaded = upload_to_gcs(
         storage_client, BUCKET, BUCKET_INPUT_FOLDER, DICT_FOLDER
