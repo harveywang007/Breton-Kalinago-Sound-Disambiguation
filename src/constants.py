@@ -11,15 +11,6 @@ DATA_PREFIX = "Data/"
 DICT_FOLDER = DATA_PREFIX + "Dictionaries/"
 GRAM_FOLDER = DATA_PREFIX + "Grammars/"
 
-# Google Cloud Credentials
-CRED_FOLDER = "CRED_FOLDER"
-SERVICE_ACCOUNT = "SERVICE_ACCOUNT"
-
-TOKEN = "TOKEN"
-CREDS = "CREDS"
-GCS = "GCS"
-DOC_AI = "DOC_AI"
-
 # Google Cloud API Helpers
 LOCATION = "LOCATION"
 
