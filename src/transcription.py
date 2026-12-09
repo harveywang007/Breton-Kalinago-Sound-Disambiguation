@@ -3,7 +3,6 @@ import os
 from google.api_core.client_options import ClientOptions
 from google.cloud import documentai
 from google.cloud.storage import transfer_manager
-from google.oauth2 import service_account
 
 from src.constants import *
 
