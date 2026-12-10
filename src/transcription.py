@@ -15,7 +15,6 @@ def get_from_pickle(filename):
 def process(
         project_id,
         ocr_processor_id, ocr_processor_version_id,
-        layout_processor_id, layout_processor_version_id,
         uploaded, output_bucket,
         native_pdf, two_columned
     ):
@@ -47,11 +46,23 @@ def process(
         output_bucket,
         native_pdf=True,
     )
+    # TODO (later) - Add layout processing for two-columned documents
+    """
     run_batch(
         process_client,
         project_id,
         layout_processor_id,
         layout_processor_version_id,
+        layout_uris,
+        output_bucket,
+        native_pdf=False,
+    )
+    """
+    run_batch(
+        process_client,
+        project_id,
+        ocr_processor_id,
+        ocr_processor_version_id,
         layout_uris,
         output_bucket,
         native_pdf=False,
@@ -126,10 +137,13 @@ def run_batch(
                 enable_native_pdf_parsing=native_pdf
             )
         )
+    # TODO (later) - Add layout processing options for two-columned documents
+    """
     elif "layout" in processor_version_id:
         process_options = documentai.ProcessOptions(
             layout_config=documentai.ProcessOptions.LayoutConfig()
         )
+    """
 
     request = documentai.BatchProcessRequest(
         name=name,
@@ -148,8 +162,5 @@ def run_batch(
 
     if metadata.state != documentai.BatchProcessMetadata.State.SUCCEEDED:
         raise ValueError(f"Batch Process Failed: {metadata.state_message}")
-    else:
-        print(f"Batch Process Succeeded: {metadata.state_message}")
-        print(f"Output written to: {output_uri}")
 
     print("Batch process complete!")

@@ -25,8 +25,6 @@ def main():
         project_id=PROJ_ID,
         ocr_processor_id=OCR_PROC_ID,
         ocr_processor_version_id=OCR_PROC_VERS_ID,
-        layout_processor_id=LAYOUT_PROC_ID,
-        layout_processor_version_id=LAYOUT_PROC_VERS_ID,
         uploaded=pickled,
         output_bucket=OUTPUT_BUCKET,
         native_pdf=native_pdf,
