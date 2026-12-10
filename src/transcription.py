@@ -143,6 +143,8 @@ def run_batch(
     operation.result(timeout=86400)
 
     metadata = documentai.BatchProcessMetadata(operation.metadata)
+    for status in metadata.individual_process_statuses:
+        print(status.input_gcs_source, status.status.code, status.status.message)
 
     if metadata.state != documentai.BatchProcessMetadata.State.SUCCEEDED:
         raise ValueError(f"Batch Process Failed: {metadata.state_message}")
