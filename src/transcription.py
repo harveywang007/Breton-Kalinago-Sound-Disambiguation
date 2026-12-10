@@ -85,6 +85,9 @@ def run_batch(
         output_uri,
         native_pdf
     ):
+    if not input_uris:
+        return
+
     documents = [
         documentai.GcsDocument(
             gcs_uri=uri,
