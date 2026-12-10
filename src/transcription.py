@@ -120,13 +120,13 @@ def run_batch(
 
     process_options = None
     # TODO (later) - Add style processing options for two-columned documents
-    if processor_version_id.contains("ocr"):
+    if "ocr" in processor_version_id:
         process_options = documentai.ProcessOptions(
             ocr_config=documentai.OcrConfig(
                 enable_native_pdf_parsing=native_pdf
             )
         )
-    elif processor_version_id.contains("layout"):
+    elif "layout" in processor_version_id:
         process_options = documentai.ProcessOptions(
             layout_config=documentai.ProcessOptions.LayoutConfig()
         )
@@ -140,7 +140,7 @@ def run_batch(
 
     print("Processing...")
     operation = process_client.batch_process_documents(request=request)
-    operation.result(timeout=86400)
+    operation.result()
 
     metadata = documentai.BatchProcessMetadata(operation.metadata)
 
