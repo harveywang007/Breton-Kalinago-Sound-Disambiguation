@@ -146,5 +146,8 @@ def run_batch(
 
     if metadata.state != documentai.BatchProcessMetadata.State.SUCCEEDED:
         raise ValueError(f"Batch Process Failed: {metadata.state_message}")
+    else:
+        print(f"Batch Process Succeeded: {metadata.state_message}")
+        print(f"Output written to: {output_uri}")
 
     print("Batch process complete!")
