@@ -140,7 +140,7 @@ def run_batch(
 
     print("Processing...")
     operation = process_client.batch_process_documents(request=request)
-    operation.result()
+    operation.result(timeout=86400)
 
     metadata = documentai.BatchProcessMetadata(operation.metadata)
 
