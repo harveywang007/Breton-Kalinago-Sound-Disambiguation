@@ -66,7 +66,7 @@ def build_jsons(bucket, input_folder, output_folder, file_name):
 
 
 def save_to_json(merged_document, output_folder, file_name):
-    with open(output_folder + file_name, "w") as f:
+    with open(output_folder + file_name + JSON_SUFFIX, "w") as f:
         f.write(documentai.Document.to_json(merged_document))
 
     print(f"Saved JSON for {file_name} to {output_folder}.")
