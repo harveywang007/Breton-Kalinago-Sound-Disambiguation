@@ -2,6 +2,7 @@ from google.cloud import documentai
 from google.cloud.documentai_toolbox import document
 
 from src.constants import *
+from src.splitting import create_folder
 from src.building import *
 
 
@@ -23,8 +24,11 @@ def main():
         "URI 14": "Wayuu Dictionary - Wayuu"
     }
 
-    for uri in mapping.items():
+    create_folder(JSON_FOLDER)
+
+    for uri in mapping:
         built_json = build_jsons(BUCKET, uri)
+
 
         save_to_json(built_json, JSON_FOLDER, mapping[uri] + JSON_SUFFIX)
 
