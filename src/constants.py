@@ -1,6 +1,7 @@
 # File Types
 PDF_SUFFIX = ".pdf"
 JSON_SUFFIX = ".json"
+TXT_SUFFIX = ".txt"
 PKL_SUFFIX = ".pkl"
 
 # MIME types
@@ -14,6 +15,7 @@ GRAM_FOLDER = DATA_PREFIX + "Grammars/"
 PICKLED = DATA_PREFIX + "uploaded_files" + PKL_SUFFIX
 
 JSON_FOLDER = DATA_PREFIX + "Reconstructed JSONs/"
+TEXT_FOLDER = DATA_PREFIX + "Reconstructed Texts/"
 
 # Google Cloud API Helpers
 LOCATION = "LOCATION"

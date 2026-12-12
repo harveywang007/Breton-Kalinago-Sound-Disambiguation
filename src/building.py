@@ -1,33 +1,26 @@
 import json
 import re
 
+from google.cloud import documentai
+from google.cloud.documentai_toolbox import document
+
 from src.constants import *
-from src.splitting import create_folder
 
 
-def get_documents(storage_client, bucket_name, bucket_folder):
-    bucket = storage_client.bucket(bucket_name)
-    blobs = bucket.list_blobs(prefix=bucket_folder)
+def build_document(bucket, input_folder, output_folder, file_name):
+    print(f"Building JSON for {file_name} in bucket {bucket}...")
 
-    documents = {}
+    wrapped_doc = document.Document.from_gcs(
+        gcs_bucket_name=bucket,
+        gcs_prefix=input_folder
+    )
 
-    for blob in blobs:
-        if blob.name.endswith(JSON_SUFFIX):
-            print(f"Fetching {blob.name}...")
+    built_json = wrapped_doc.to_merged_documentai_document()
 
-            file_names = blob.name.split('/')
+    print(f"Built JSON for {file_name} in bucket {bucket}.")
+    print(f"Saving JSON for {file_name} to {output_folder}.")
 
-            if len(file_names) >= 2:
-                doc_name = file_names[-2]
-
-                if doc_name not in documents:
-                    documents[doc_name] = []
-
-                documents[doc_name].append(blob)
-
-                print(f"Created {doc_name} with {len(documents[doc_name])} shards.")
-
-    return documents
+    save_to_json(built_json, output_folder, file_name)
 
 
 def build_documents(documents, download=False):
@@ -46,22 +39,9 @@ def build_documents(documents, download=False):
         if download:
             download_text(TRANSCRIPT_FOLDER, doc_id, full_text)
 
-        upload_google_drive(doc_id, full_text)
 
+def save_to_json(merged_document, output_folder, file_name):
+    with open(output_folder + file_name + JSON_SUFFIX, "w") as f:
+        f.write(documentai.Document.to_json(merged_document))
 
-def sort_number(blob):
-    splitted = re.split(r'(\d+)', blob.name)
-
-    return [int(text) if text.isdigit() else text.lower()
-            for text in splitted]
-
-
-def download_text(directory, filename, text):
-    create_folder(directory)
-
-    output_path = f"{directory}/{filename}{TXT_SUFFIX}"
-
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(text)
-
-    print(f"Saved locally to {output_path}.")
+    print(f"Saved JSON for {file_name} to {output_folder}.")
