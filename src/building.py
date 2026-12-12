@@ -1,47 +1,86 @@
-import json
-import re
-
 from google.cloud import documentai
 from google.cloud.documentai_toolbox import document
 
 from src.constants import *
+from src.splitting import create_folder
+from src.storage_uploading import *
 
 
-def build_document(bucket, input_folder, output_folder, file_name):
-    print(f"Building JSON for {file_name} in bucket {bucket}...")
+def build_document(
+        storage_client,
+        bucket, input_subbucket, output_subbucket,
+        json_folder, text_folder, file_name,
+        save_json=False, download_json=False
+    ):
+    print(f"Building {file_name} in bucket {bucket}...")
 
     wrapped_doc = document.Document.from_gcs(
         gcs_bucket_name=bucket,
-        gcs_prefix=input_folder
+        gcs_prefix=input_subbucket
     )
 
-    built_json = wrapped_doc.to_merged_documentai_document()
+    merged_doc = wrapped_doc.to_merged_documentai_document()
 
-    print(f"Built JSON for {file_name} in bucket {bucket}.")
-    print(f"Saving JSON for {file_name} to {output_folder}.")
+    if save_json:
+        create_folder(json_folder)
 
-    save_to_json(built_json, output_folder, file_name)
+        json_file_name = file_name + JSON_SUFFIX
+        print(f"Saving JSON for {json_file_name} to {json_folder}.")
+
+        save_to_json(merged_doc, json_folder, json_file_name)
+
+    built = build_document_from_shards(merged_doc)
+
+    text_file_name = file_name + TXT_SUFFIX
+    if download_json:
+        create_folder(text_folder)
+
+        print(f"Saving text for {text_file_name} to {text_folder}.")
+
+        save_to_text(built, text_folder, text_file_name)
+
+    blob_name = f"{output_subbucket}/{text_file_name}"
+
+    bucket = storage_client.bucket(bucket)
+    blob = bucket.blob(blob_name)
+    blob.upload_from_string(built, content_type=f"{TXT_MIME}; charset=utf-8")
 
 
-def build_documents(documents, download=False):
-    for doc_id, shards in documents.items():
-        print(f"Processing {doc_id} with {len(shards)} shards...")
+def build_document_from_shards(merged_doc):
+    full_text = merged_doc.text
 
-        shards.sort(key=sort_number)
+    for page in merged_doc.pages:
+        lines = []
 
-        full_text = ""
-        for shard_blob in shards:
-            json_data = json.loads(shard_blob.download_as_text())
-            full_text += json_data.get("text", "")
+        for line in page.lines:
+            line_str = layout_to_text(line.layout, full_text)
 
-        print(f"{doc_id} reassembled.")
+            if line_str:
+                lines.append(line_str)
 
-        if download:
-            download_text(TRANSCRIPT_FOLDER, doc_id, full_text)
+    return "\n".join(lines)
+
+
+def layout_to_text(layout, full_text):
+    segments = layout.text_anchor.text_segments
+
+    if not segments:
+        raise ValueError("No text segments found.")
+
+    return "".join(
+        full_text[int(segment.start_index) : int(segment.end_index)] for segment in segments
+    )
 
 
 def save_to_json(merged_document, output_folder, file_name):
-    with open(output_folder + file_name + JSON_SUFFIX, "w") as f:
+    with open(output_folder + file_name, "w") as f:
         f.write(documentai.Document.to_json(merged_document))
 
     print(f"Saved JSON for {file_name} to {output_folder}.")
+
+
+def save_to_text(merged_text, output_folder, file_name):
+    with open(output_folder + file_name, "w") as f:
+        f.write(merged_text)
+
+    print(f"Saved text for {file_name} to {output_folder}.")
