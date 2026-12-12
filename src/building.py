@@ -45,6 +45,8 @@ def build_document(
     blob = bucket.blob(blob_name)
     blob.upload_from_string(built, content_type=f"{TXT_MIME}; charset=utf-8")
 
+    print(f"Finished building {file_name} in bucket {bucket}.")
+
 
 def build_document_from_shards(merged_doc):
     full_text = merged_doc.text
