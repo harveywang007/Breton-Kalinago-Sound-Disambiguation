@@ -75,14 +75,14 @@ def layout_to_text(layout, full_text):
 
 
 def save_to_json(merged_document, output_folder, file_name):
-    with open(output_folder + file_name, "w") as f:
+    with open(output_folder + file_name, encoding="utf-8", mode="w") as f:
         f.write(documentai.Document.to_json(merged_document))
 
     print(f"Saved JSON for {file_name} to {output_folder}.")
 
 
 def save_to_text(merged_text, output_folder, file_name):
-    with open(output_folder + file_name, "w") as f:
+    with open(output_folder + file_name, encoding="utf-8", mode="w") as f:
         f.write(merged_text)
 
     print(f"Saved text for {file_name} to {output_folder}.")
