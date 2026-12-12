@@ -18,9 +18,7 @@ def build_document(
         gcs_prefix=input_subbucket
     )
 
-    merged_doc = wrapped_doc.to_merged_documentai_document()
-
-    built = build_document_from_shards(merged_doc)
+    built = build_document_from_shards(wrapped_doc)
 
     text_file_name = file_name + TXT_SUFFIX
     if download_text:
@@ -39,15 +37,17 @@ def build_document(
     print(f"Finished building {file_name} in bucket {bucket}.")
 
 
-def build_document_from_shards(merged_doc):
-    full_text = merged_doc.text
+def build_document_from_shards(wrapped_doc):
     pages = []
 
-    for page in merged_doc.pages:
-        body = get_groups(page, full_text)
+    for shard in wrapped_doc.shards:
+        full_text = shard.text
 
-        if body:
-            pages.append(f"\n{body}")
+        for page in shard.pages:
+            body = get_groups(page, full_text)
+
+            if body:
+                pages.append(f"\n{body}")
 
     return "\n".join(pages)
 
