@@ -25,13 +25,22 @@ def main():
     }
 
     storage_client = storage.Client(project=PROJ_ID)
+    for uri, name in mapping.items():
+        build_document(
+            storage_client,
+            BUCKET, uri, BUCKET_RECON_FOLDER,
+            name,
+            save_json=True, download_json=True
+        )
 
+    """
     parallelize_building(
         storage_client,
         mapping,
         BUCKET, BUCKET_RECON_FOLDER,
         True, True
     )
+    """
 
 
 def parallelize_building(
