@@ -75,7 +75,8 @@ def upload_folder(service):
 
         folder_metadata = {
             "name": GDRIVE_UPLOAD_FOLDER[:-1],
-            "mimeType": f"{FOLDER_MIME}"
+            "mimeType": f"{FOLDER_MIME}",
+            "parents": [GDRIVE_PARENT]
         }
 
         folder = service.files().create(body=folder_metadata, fields='id').execute()
