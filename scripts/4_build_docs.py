@@ -23,6 +23,7 @@ def main():
     }
 
     storage_client = storage.Client(project=PROJ_ID)
+
     for uri, name in mapping.items():
         build_document(
             storage_client,

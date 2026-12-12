@@ -50,17 +50,40 @@ def build_document(
 
 def build_document_from_shards(merged_doc):
     full_text = merged_doc.text
+    pages = []
 
     for page in merged_doc.pages:
-        lines = []
+        body = get_groups(page, full_text)
 
+        if body:
+            pages.append(f"\n\n{body}")
+
+    return "\n\n".join(pages)
+
+
+def get_groups(page, full_text):
+    groups = []
+
+    if page.paragraphs:
+        for paragraph in page.paragraphs:
+            text = layout_to_text(paragraph.layout, full_text)
+
+            if text:
+                groups.append(text)
+    elif page.blocks:
+        for block in page.blocks:
+            text = layout_to_text(block.layout, full_text)
+
+            if text:
+                groups.append(text)
+    else:
         for line in page.lines:
-            line_str = layout_to_text(line.layout, full_text)
+            text = layout_to_text(line.layout, full_text)
 
-            if line_str:
-                lines.append(line_str)
+            if text:
+                groups.append(text)
 
-    return "\n".join(lines)
+    return "\n\n".join(groups)
 
 
 def layout_to_text(layout, full_text):
