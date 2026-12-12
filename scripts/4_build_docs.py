@@ -29,7 +29,7 @@ def main():
             storage_client,
             BUCKET, uri, BUCKET_RECON_FOLDER,
             name,
-            save_json=True, download_json=True
+            download_text=True
         )
 
 
