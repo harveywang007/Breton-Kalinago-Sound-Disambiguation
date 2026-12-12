@@ -1,10 +1,15 @@
 # File Types
 PDF_SUFFIX = ".pdf"
 JSON_SUFFIX = ".json"
+TXT_SUFFIX = ".txt"
 PKL_SUFFIX = ".pkl"
 
 # MIME types
 PDF_MIME = "application/pdf"
+TXT_MIME = "text/plain"
+
+FOLDER_MIME = "application/vnd.google-apps.folder"
+DOCS_MIME = "application/vnd.google-apps.document"
 
 # Folders
 DATA_PREFIX = "Data/"
@@ -13,7 +18,7 @@ DICT_FOLDER = DATA_PREFIX + "Dictionaries/"
 GRAM_FOLDER = DATA_PREFIX + "Grammars/"
 PICKLED = DATA_PREFIX + "uploaded_files" + PKL_SUFFIX
 
-JSON_FOLDER = DATA_PREFIX + "Reconstructed JSONs/"
+TEXT_FOLDER = DATA_PREFIX + "Reconstructed Texts/"
 
 # Google Cloud API Helpers
 LOCATION = "LOCATION"
@@ -30,9 +35,19 @@ LAYOUT_PROC_VERS_ID = "LAYOUT_PROC_VERS_ID"
 BUCKET = "BUCKET"
 BUCKET_INPUT_FOLDER = "BUCKET_INPUT_FOLDER"
 BUCKET_OUTPUT_FOLDER = "BUCKET_OUTPUT_FOLDER"
+BUCKET_RECON_FOLDER = "BUCKET_RECON_FOLDER"
 
 INPUT_BUCKET = f"gs://{BUCKET}/{BUCKET_INPUT_FOLDER}/"
 OUTPUT_BUCKET = f"gs://{BUCKET}/{BUCKET_OUTPUT_FOLDER}/"
+RECON_BUCKET = f"gs://{BUCKET}/{BUCKET_RECON_FOLDER}/"
 
 # Google Drive
 GDRIVE_UPLOAD_FOLDER = "GDRIVE_UPLOAD_FOLDER"
+
+# Google Credentials
+CRED_FOLDER = "CRED_FOLDER"
+
+TOKEN = CRED_FOLDER + "TOKEN" + JSON_SUFFIX
+CREDS = CRED_FOLDER + "CRED" + JSON_SUFFIX
+
+SCOPES = ["SCOPES"]

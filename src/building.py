@@ -1,67 +1,95 @@
-import json
-import re
+from google.cloud.documentai_toolbox import document
 
 from src.constants import *
 from src.splitting import create_folder
+from src.storage_uploading import *
 
 
-def get_documents(storage_client, bucket_name, bucket_folder):
-    bucket = storage_client.bucket(bucket_name)
-    blobs = bucket.list_blobs(prefix=bucket_folder)
+def build_document(
+        storage_client,
+        bucket, input_subbucket, output_subbucket,
+        file_name,
+        download_text=False
+    ):
+    print(f"Building {file_name} in bucket {bucket}...")
 
-    documents = {}
+    wrapped_doc = document.Document.from_gcs(
+        gcs_bucket_name=bucket,
+        gcs_prefix=input_subbucket
+    )
 
-    for blob in blobs:
-        if blob.name.endswith(JSON_SUFFIX):
-            print(f"Fetching {blob.name}...")
+    built = build_document_from_shards(wrapped_doc)
 
-            file_names = blob.name.split('/')
+    text_file_name = file_name + TXT_SUFFIX
+    if download_text:
+        create_folder(TEXT_FOLDER)
 
-            if len(file_names) >= 2:
-                doc_name = file_names[-2]
+        print(f"Saving text for {text_file_name} to {TEXT_FOLDER}.")
 
-                if doc_name not in documents:
-                    documents[doc_name] = []
+        save_to_text(built, TEXT_FOLDER, text_file_name)
 
-                documents[doc_name].append(blob)
+    blob_name = f"{output_subbucket}/{text_file_name}"
 
-                print(f"Created {doc_name} with {len(documents[doc_name])} shards.")
+    bucket = storage_client.bucket(bucket)
+    blob = bucket.blob(blob_name)
+    blob.upload_from_string(built, content_type=f"{TXT_MIME}; charset=utf-8")
 
-    return documents
-
-
-def build_documents(documents, download=False):
-    for doc_id, shards in documents.items():
-        print(f"Processing {doc_id} with {len(shards)} shards...")
-
-        shards.sort(key=sort_number)
-
-        full_text = ""
-        for shard_blob in shards:
-            json_data = json.loads(shard_blob.download_as_text())
-            full_text += json_data.get("text", "")
-
-        print(f"{doc_id} reassembled.")
-
-        if download:
-            download_text(TRANSCRIPT_FOLDER, doc_id, full_text)
-
-        upload_google_drive(doc_id, full_text)
+    print(f"Finished building {file_name} in bucket {bucket}.")
 
 
-def sort_number(blob):
-    splitted = re.split(r'(\d+)', blob.name)
+def build_document_from_shards(wrapped_doc):
+    pages = []
 
-    return [int(text) if text.isdigit() else text.lower()
-            for text in splitted]
+    for shard in wrapped_doc.shards:
+        full_text = shard.text
+
+        for page in shard.pages:
+            body = get_groups(page, full_text)
+
+            if body:
+                pages.append(f"\n{body}")
+
+    return "\n".join(pages)
 
 
-def download_text(directory, filename, text):
-    create_folder(directory)
+def get_groups(page, full_text):
+    groups = []
 
-    output_path = f"{directory}/{filename}{TXT_SUFFIX}"
+    if page.paragraphs:
+        for paragraph in page.paragraphs:
+            text = layout_to_text(paragraph.layout, full_text)
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write(text)
+            if text:
+                groups.append(text)
+    elif page.blocks:
+        for block in page.blocks:
+            text = layout_to_text(block.layout, full_text)
 
-    print(f"Saved locally to {output_path}.")
+            if text:
+                groups.append(text)
+    else:
+        for line in page.lines:
+            text = layout_to_text(line.layout, full_text)
+
+            if text:
+                groups.append(text)
+
+    return "\n".join(groups)
+
+
+def layout_to_text(layout, full_text):
+    segments = layout.text_anchor.text_segments
+
+    if not segments:
+        raise ValueError("No text segments found.")
+
+    return "".join(
+        full_text[int(segment.start_index) : int(segment.end_index)] for segment in segments
+    )
+
+
+def save_to_text(merged_text, output_folder, file_name):
+    with open(output_folder + file_name, encoding="utf-8", mode="w") as f:
+        f.write(merged_text)
+
+    print(f"Saved text for {file_name} to {output_folder}.")
