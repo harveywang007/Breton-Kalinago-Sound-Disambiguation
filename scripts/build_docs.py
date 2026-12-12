@@ -1,5 +1,3 @@
-from concurrent.futures import ProcessPoolExecutor
-
 from google.cloud import storage
 
 from src.constants import *
