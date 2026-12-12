@@ -33,46 +33,6 @@ def main():
             save_json=True, download_json=True
         )
 
-    """
-    parallelize_building(
-        storage_client,
-        mapping,
-        BUCKET, BUCKET_RECON_FOLDER,
-        True, True
-    )
-    """
-
-
-def parallelize_building(
-        storage_client,
-        mapping,
-        bucket, output_subbucket,
-        save_json, download_json
-    ):
-    if not mapping:
-        raise ValueError("No files provided for building!")
-
-    print(f"Starting the building process for {len(mapping)} files...")
-
-    with ProcessPoolExecutor() as executor:
-        futures = []
-
-        for uri, name in mapping.items():
-            futures.append(
-                executor.submit(
-                    build_document,
-                    storage_client,
-                    bucket, uri, output_subbucket,
-                    name,
-                    save_json, download_json
-                )
-            )
-
-        for future in futures:
-            future.result()
-
-    print("Finished building all files.")
-
 
 if __name__ == "__main__":
     main()
