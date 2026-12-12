@@ -8,6 +8,9 @@ PKL_SUFFIX = ".pkl"
 PDF_MIME = "application/pdf"
 TXT_MIME = "text/plain"
 
+FOLDER_MIME = "application/vnd.google-apps.folder"
+DOCS_MIME = "application/vnd.google-apps.document"
+
 # Folders
 DATA_PREFIX = "Data/"
 
@@ -40,3 +43,11 @@ RECON_BUCKET = f"gs://{BUCKET}/{BUCKET_RECON_FOLDER}/"
 
 # Google Drive
 GDRIVE_UPLOAD_FOLDER = "GDRIVE_UPLOAD_FOLDER"
+
+# Google Credentials
+CRED_FOLDER = "CRED_FOLDER"
+
+TOKEN = CRED_FOLDER + "TOKEN" + JSON_SUFFIX
+CREDS = CRED_FOLDER + "CRED" + JSON_SUFFIX
+
+SCOPES = ["SCOPES"]
