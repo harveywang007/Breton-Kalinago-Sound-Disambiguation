@@ -9,7 +9,7 @@ from src.storage_uploading import *
 def build_document(
         storage_client,
         bucket, input_subbucket, output_subbucket,
-        json_folder, text_folder, file_name,
+        file_name,
         save_json=False, download_json=False
     ):
     print(f"Building {file_name} in bucket {bucket}...")
@@ -22,22 +22,22 @@ def build_document(
     merged_doc = wrapped_doc.to_merged_documentai_document()
 
     if save_json:
-        create_folder(json_folder)
+        create_folder(JSON_FOLDER)
 
         json_file_name = file_name + JSON_SUFFIX
-        print(f"Saving JSON for {json_file_name} to {json_folder}.")
+        print(f"Saving JSON for {json_file_name} to {JSON_FOLDER}.")
 
-        save_to_json(merged_doc, json_folder, json_file_name)
+        save_to_json(merged_doc, JSON_FOLDER, json_file_name)
 
     built = build_document_from_shards(merged_doc)
 
     text_file_name = file_name + TXT_SUFFIX
     if download_json:
-        create_folder(text_folder)
+        create_folder(TEXT_FOLDER)
 
-        print(f"Saving text for {text_file_name} to {text_folder}.")
+        print(f"Saving text for {text_file_name} to {TEXT_FOLDER}.")
 
-        save_to_text(built, text_folder, text_file_name)
+        save_to_text(built, TEXT_FOLDER, text_file_name)
 
     blob_name = f"{output_subbucket}/{text_file_name}"
 
