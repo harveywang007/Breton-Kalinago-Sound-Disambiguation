@@ -64,7 +64,7 @@ def upload_google_drive(drive_creds, file_name, mime_type, file_stream):
         fields='id'
     ).execute()
 
-    print(f"Uploaded {file_name}.txt to Google Drive.")
+    print(f"Uploaded {file_name} to Google Drive.")
 
 
 def upload_folder(service):
