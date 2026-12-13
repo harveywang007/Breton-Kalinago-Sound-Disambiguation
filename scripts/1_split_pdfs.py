@@ -10,7 +10,7 @@ def main():
     # The files will be replaced by the actual file paths.
     files = {
         "Dictionaire françois-caraibe": {"Dict": (7, 416)},
-        "Dictionaire caraibe-françois": {"Dict": (114, 300)},
+        "Dictionaire caraibe-françois": {"Dict": (114, 354)},
         "Grammaire caraibe": {
             "Grammaire": (42, 112),
             "Lettre": (128, 129),
