@@ -1,10 +1,12 @@
 import os
 import re
+import time
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 from src.constants import *
 
@@ -228,7 +230,21 @@ def run_batch_in_chunks(service, doc_id, requests, chunk_size=50):
     for i in range(0, len(requests), chunk_size):
         chunk = requests[i : i + chunk_size]
 
-        service.documents().batchUpdate(
-            documentId=doc_id,
-            body={"requests": chunk},
-        ).execute()
+        for attempt in range(4):
+            try:
+                service.documents().batchUpdate(
+                    documentId=doc_id,
+                    body={"requests": chunk},
+                ).execute()
+                break
+            except HttpError as err:
+                status = None
+                if err.resp:
+                    status = err.resp.status
+
+                if status == 429 and attempt < 3:
+                    time.sleep(2 ** attempt)
+                else:
+                    raise
+
+        time.sleep(0.3)
