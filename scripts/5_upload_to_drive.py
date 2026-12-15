@@ -7,9 +7,14 @@ from src.drive_uploading import *
 def main():
     storage_client = storage.Client(project=PROJ_ID)
 
-    creds = authenticate()
+    service = authenticate()
 
-    upload_files_from_bucket(storage_client, BUCKET, BUCKET_RECON_FOLDER, creds)
+    upload_files_from_bucket(
+        storage_client,
+        BUCKET, BUCKET_RECON_FOLDER,
+        service,
+        GDRIVE_UPLOAD_FOLDER, GDRIVE_PARENT
+        )
 
 
 if __name__ == "__main__":
