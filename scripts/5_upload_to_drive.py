@@ -6,6 +6,7 @@ from src.drive_uploading import *
 
 def main():
     storage_client = storage.Client(project=PROJ_ID)
+    parent_id = get_parent_id()
 
     service = authenticate()
 
@@ -13,7 +14,7 @@ def main():
         storage_client,
         BUCKET, BUCKET_RECON_FOLDER,
         service,
-        GDRIVE_UPLOAD_FOLDER, GDRIVE_PARENT
+        GDRIVE_UPLOAD_FOLDER, parent_id
         )
 
 
