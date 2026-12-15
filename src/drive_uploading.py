@@ -32,8 +32,8 @@ def authenticate():
     return service
 
 
-def get_parent_id():
-    with open(PARENT_FOLDER_ID, "r", encoding="utf-8") as file:
+def get_folder_id(id_path):
+    with open(id_path, "r", encoding="utf-8") as file:
         return file.read()
 
 
