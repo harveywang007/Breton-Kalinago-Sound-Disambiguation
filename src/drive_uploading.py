@@ -153,4 +153,6 @@ def copy_folder(service, folder_path, new_folder, parent_id):
         if not page_token:
             break
 
+    print("The files have finished copying!")
+
     return new_folder_id
