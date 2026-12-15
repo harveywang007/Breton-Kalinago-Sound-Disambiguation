@@ -1,5 +1,5 @@
 from src.constants import *
-from src.drive_preprocessing import authenticate
+from src.drive_uploading import authenticate
 from src.drive_preprocessing import *
 
 
