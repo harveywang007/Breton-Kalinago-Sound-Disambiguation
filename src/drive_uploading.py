@@ -119,7 +119,9 @@ def check_existence(service, path):
 
 
 def copy_folder(service, folder_path, new_folder, parent_id):
-    id_to_copy = check_existence(service, folder_path)
+    existence, id_to_copy = check_existence(service, folder_path)
+    if not existence:
+        raise ValueError("This folder does not exist, so it can't be copied.")
 
     new_folder_id = upload_folder(service, new_folder, parent_id)
 
