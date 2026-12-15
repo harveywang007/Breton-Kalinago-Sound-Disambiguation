@@ -6,7 +6,7 @@ from src.drive_uploading import *
 
 def main():
     storage_client = storage.Client(project=PROJ_ID)
-    parent_id = get_parent_id()
+    parent_id = get_folder_id(PARENT_FOLDER_ID)
 
     service = authenticate()
 

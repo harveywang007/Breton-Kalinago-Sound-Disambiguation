@@ -5,7 +5,7 @@ from src.drive_uploading import *
 
 
 def main():
-    parent_id = get_parent_id()
+    parent_id = get_folder_id(PARENT_FOLDER_ID)
 
     service = authenticate()
 
