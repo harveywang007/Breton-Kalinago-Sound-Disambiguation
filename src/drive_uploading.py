@@ -15,13 +15,13 @@ def authenticate():
     creds = None
 
     if os.path.exists(TOKEN):
-        creds = Credentials.from_authorized_user_file(TOKEN, SCOPES)
+        creds = Credentials.from_authorized_user_file(TOKEN, DRIVE_SCOPES)
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            flow = InstalledAppFlow.from_client_secrets_file(CREDS, SCOPES)
+            flow = InstalledAppFlow.from_client_secrets_file(CREDS, DRIVE_SCOPES)
             creds = flow.run_local_server(port=8080)
 
     with open(TOKEN, "w") as token:
