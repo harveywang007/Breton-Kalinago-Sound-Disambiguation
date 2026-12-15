@@ -32,6 +32,11 @@ def authenticate():
     return service
 
 
+def get_parent_id():
+    with open(PARENT_FOLDER_ID, "r", encoding="utf-8") as file:
+        return file.read()
+
+
 def upload_files_from_bucket(
         storage_client,
         bucket_name, input_subbucket,
@@ -81,6 +86,47 @@ def upload_google_drive(
     print(f"Uploaded {file_name} to Google Drive.")
 
 
+def copy_folder(service, folder_path, new_folder, parent_id):
+    existence, id_to_copy = check_existence(service, folder_path)
+    if not existence:
+        raise ValueError("This folder does not exist, so it can't be copied.")
+
+    new_folder_id = upload_folder(service, new_folder, parent_id)
+    save_id(new_folder_id)
+
+    page_token = None
+    query = f"'{id_to_copy}' in parents and trashed = false"
+
+    while True:
+        response = service.files().list(
+            q=query,
+            fields='nextPageToken, files(id, name, mimeType)',
+            pageToken=page_token,
+            supportsAllDrives=False,
+            includeItemsFromAllDrives=False
+        ).execute()
+
+        for item in response.get('files', []):
+            file_metadata = {
+                'name': item['name'],
+                'parents': [new_folder_id]
+            }
+
+            service.files().copy(
+                fileId=item['id'],
+                body=file_metadata,
+                supportsAllDrives=False
+            ).execute()
+
+        page_token = response.get('nextPageToken')
+        if not page_token:
+            break
+
+    print("The files have finished copying!")
+
+    return new_folder_id
+
+
 def upload_folder(service, folder_name, parent_id):
     existence, id = check_existence(service, folder_name[:-1])
 
@@ -118,41 +164,6 @@ def check_existence(service, path):
         return True, items[0].get("id")
 
 
-def copy_folder(service, folder_path, new_folder, parent_id):
-    existence, id_to_copy = check_existence(service, folder_path)
-    if not existence:
-        raise ValueError("This folder does not exist, so it can't be copied.")
-
-    new_folder_id = upload_folder(service, new_folder, parent_id)
-
-    page_token = None
-    query = f"'{id_to_copy}' in parents and trashed = false"
-
-    while True:
-        response = service.files().list(
-            q=query,
-            fields='nextPageToken, files(id, name, mimeType)',
-            pageToken=page_token,
-            supportsAllDrives=False,
-            includeItemsFromAllDrives=False
-        ).execute()
-
-        for item in response.get('files', []):
-            file_metadata = {
-                'name': item['name'],
-                'parents': [new_folder_id]
-            }
-
-            service.files().copy(
-                fileId=item['id'],
-                body=file_metadata,
-                supportsAllDrives=False
-            ).execute()
-
-        page_token = response.get('nextPageToken')
-        if not page_token:
-            break
-
-    print("The files have finished copying!")
-
-    return new_folder_id
+def save_id(folder_id):
+    with open(COPIED_FOLDER_ID, "w", encoding="utf-8") as file:
+        file.write(folder_id)
