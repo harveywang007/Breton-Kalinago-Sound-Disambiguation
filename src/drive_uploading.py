@@ -27,10 +27,17 @@ def authenticate():
     with open(TOKEN, "w") as token:
         token.write(creds.to_json())
 
-    return creds
+    service = build("drive", "v3", credentials=creds)
+
+    return service
 
 
-def upload_files_from_bucket(storage_client, bucket_name, input_subbucket, creds):
+def upload_files_from_bucket(
+        storage_client,
+        bucket_name, input_subbucket,
+        service,
+        folder_name, parent_id,
+    ):
     blobs = storage_client.list_blobs(bucket_name, prefix=input_subbucket)
 
     for blob in blobs:
@@ -43,13 +50,20 @@ def upload_files_from_bucket(storage_client, bucket_name, input_subbucket, creds
         blob.download_to_file(file_stream)
         file_stream.seek(0)
 
-        upload_google_drive(creds, file_name, mime_type, file_stream)
+        upload_google_drive(
+            service,
+            file_name, mime_type,
+            folder_name, parent_id,
+            file_stream
+            )
 
 
-def upload_google_drive(drive_creds, file_name, mime_type, file_stream):
-    service = build("drive", "v3", credentials=drive_creds)
-
-    folder_id = upload_folder(service)
+def upload_google_drive(
+        service,
+        file_name, mime_type,
+        folder_name, parent_id,
+        file_stream):
+    folder_id = upload_folder(service, folder_name, parent_id)
 
     file_metadata = {
         "name": file_name,
@@ -67,16 +81,16 @@ def upload_google_drive(drive_creds, file_name, mime_type, file_stream):
     print(f"Uploaded {file_name} to Google Drive.")
 
 
-def upload_folder(service):
-    existence, id = check_existence(service, GDRIVE_UPLOAD_FOLDER[:-1])
+def upload_folder(service, folder_name, parent_id):
+    existence, id = check_existence(service, folder_name[:-1])
 
     if not existence:
         print("The folder doesn't exists. A folder will be created.")
 
         folder_metadata = {
-            "name": GDRIVE_UPLOAD_FOLDER[:-1],
-            "mimeType": f"{FOLDER_MIME}",
-            "parents": [GDRIVE_PARENT]
+            "name": folder_name[:-1],
+            "mimeType": FOLDER_MIME,
+            "parents": [parent_id]
         }
 
         folder = service.files().create(body=folder_metadata, fields='id').execute()
@@ -89,10 +103,7 @@ def upload_folder(service):
 
 
 def check_existence(service, path):
-    query = None
-
-    if path == GDRIVE_UPLOAD_FOLDER[:-1]:
-        query = f"name = '{path}' and mimeType = '{FOLDER_MIME}' and trashed = false"
+    query = f"name = '{path}' and mimeType = '{FOLDER_MIME}' and trashed = false"
 
     results = service.files().list(q=query, spaces="drive", fields="files(id, name)").execute()
     items = results.get("files", [])
@@ -105,3 +116,39 @@ def check_existence(service, path):
         print("Found!")
 
         return True, items[0].get("id")
+
+
+def copy_folder(service, folder_path, new_folder, parent_id):
+    id_to_copy = check_existence(service, folder_path)
+
+    new_folder_id = upload_folder(service, new_folder, parent_id)
+
+    page_token = None
+    query = f"'{id_to_copy}' in parents and trashed = false"
+
+    while True:
+        response = service.files().list(
+            q=query,
+            fields='nextPageToken, files(id, name, mimeType)',
+            pageToken=page_token,
+            supportsAllDrives=False,
+            includeItemsFromAllDrives=False
+        ).execute()
+
+        for item in response.get('files', []):
+            file_metadata = {
+                'name': item['name'],
+                'parents': [new_folder_id]
+            }
+
+            service.files().copy(
+                fileId=item['id'],
+                body=file_metadata,
+                supportsAllDrives=False
+            ).execute()
+
+        page_token = response.get('nextPageToken')
+        if not page_token:
+            break
+
+    return new_folder_id
