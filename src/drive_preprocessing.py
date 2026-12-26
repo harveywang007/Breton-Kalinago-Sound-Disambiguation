@@ -58,7 +58,7 @@ def build_requests_old(doc):
     paragraph_info = simulate_cleaned_text(chars_to_remove, paragraphs)
     delete_intervals, kept_lines = make_decisions(paragraph_info, last_ind, chars_to_remove)
 
-    delete_intervals, requests = merge_kept_lines(kept_lines, last_ind, delete_intervals)
+    requests = merge_kept_lines(kept_lines, last_ind)
 
     merged_deletes = merge_intervals(delete_intervals)
 
@@ -183,7 +183,7 @@ def make_decisions(paragraph_info, last_ind, chars_to_remove):
     return delete_intervals, kept_lines
 
 
-def merge_kept_lines(kept_lines, last_ind, delete_intervals):
+def merge_kept_lines(kept_lines, last_ind):
     requests = []
 
     for i in range(len(kept_lines) - 1):
@@ -193,10 +193,17 @@ def merge_kept_lines(kept_lines, last_ind, delete_intervals):
             nl_pos = curr["end"] - 1
 
             if nl_pos > curr["start"] and curr["end"] < last_ind:
-                delete_intervals.append((nl_pos, nl_pos + 1))
-
                 requests.append({
                     "sort_key": nl_pos + 0.1,
+                    "req": {
+                        "deleteContentRange": {
+                            "range": {"startIndex": nl_pos, "endIndex": nl_pos + 1}
+                        }
+                    },
+                })
+
+                requests.append({
+                    "sort_key": nl_pos,
                     "req": {
                         "insertText": {
                             "location": {"index": nl_pos},
@@ -205,7 +212,7 @@ def merge_kept_lines(kept_lines, last_ind, delete_intervals):
                     },
                 })
 
-    return delete_intervals, requests
+    return requests
 
 
 def merge_intervals(intervals):
