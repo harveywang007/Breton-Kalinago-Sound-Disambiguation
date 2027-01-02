@@ -1,3 +1,9 @@
+# Languages
+KAL = "Kalinago"
+GAR = "Garifuna"
+LOK = "Lokono"
+WAY = "Wayuu"
+
 # File Types
 PDF_SUFFIX = ".pdf"
 JSON_SUFFIX = ".json"
@@ -44,6 +50,8 @@ RECON_BUCKET = f"gs://{BUCKET}/{BUCKET_RECON_FOLDER}/"
 # Google Drive
 GDRIVE_UPLOAD_FOLDER = "GDRIVE_UPLOAD_FOLDER"
 GDRIVE_FOLDER_COPY = "GDRIVE_FOLDER_COPY"
+
+DISAMB_SHEET = "DISAMB_SHEET"
 
 # Google Credentials
 CRED_FOLDER = "CRED_FOLDER"
